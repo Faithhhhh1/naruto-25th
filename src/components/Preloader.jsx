@@ -1,40 +1,63 @@
-import { useEffect, useRef } from 'react';
-import { assets } from '../lib/assets.js';
+import { useEffect, useState } from 'react';
+import Lenis from 'lenis';
+import { loadRest, loadSwing, reducedMotion } from './lib/assets.js';
+import Cursor from './components/Cursor.jsx';
+import Hero from './components/Hero.jsx';
+import SageMode from './components/SageMode.jsx';
+import Swing from './components/Swing.jsx';
+import Bonds from './components/Bonds.jsx';
+import Lightning from './reactbits/Lightning.jsx';
+import ScrollVelocity from './reactbits/ScrollVelocity.jsx';
+import ClickSpark from './reactbits/ClickSpark.jsx';
+import Noise from './reactbits/Noise.jsx';
 
-const FPS = 11;
+const BAND_ONE = ['だってばよ！ ・ 火の意志 ・ うずまきナルト ・ ', '木ノ葉隠れの里 ・ 七代目火影 ・ 忍道 ・ '];
+const BAND_TWO = ['仲間 ・ 絆 ・ 約束 ・ 諦めない ・ ', 'NARUTO 25周年 ・ ありがとう ・ '];
 
-// The swing clip loops (ping-pong) while everything else streams in.
-export default function Preloader({ progress, swingReady, done }) {
-  const canvasRef = useRef(null);
+export default function App() {
+  const [ready, setReady] = useState(false);
 
   useEffect(() => {
-    if (!swingReady || done) return;
-    const canvas = canvasRef.current;
-    const ctx = canvas.getContext('2d');
-    const frames = assets.swing;
-    const span = frames.length * 2 - 2;
-    let raf = 0;
-    const start = performance.now();
-    const loop = (now) => {
-      raf = requestAnimationFrame(loop);
-      const step = Math.floor(((now - start) / 1000) * FPS) % span;
-      const img = frames[step < frames.length ? step : span - step];
-      // Crop to the middle of the frame, where he sits.
-      ctx.drawImage(img, img.width * 0.2, 0, img.width * 0.6, img.height, 0, 0, canvas.width, canvas.height);
+    let cancelled = false;
+    (async () => {
+      await loadSwing();
+      if (cancelled) return;
+      setReady(true);
+      await loadRest(() => {});
+    })();
+    return () => {
+      cancelled = true;
     };
-    raf = requestAnimationFrame(loop);
-    return () => cancelAnimationFrame(raf);
-  }, [swingReady, done]);
+  }, []);
+
+  useEffect(() => {
+    document.documentElement.classList.remove('is-loading');
+    if (reducedMotion()) return;
+    const lenis = new Lenis({ lerp: 0.09, smoothWheel: true });
+    let raf = requestAnimationFrame(function tick(time) {
+      lenis.raf(time);
+      raf = requestAnimationFrame(tick);
+    });
+    return () => {
+      cancelAnimationFrame(raf);
+      lenis.destroy();
+    };
+  }, []);
 
   return (
-    <div className={`preloader ${done ? 'is-done' : ''}`} aria-hidden={done}>
-      <canvas className="preloader__swing" ref={canvasRef} width={512} height={480} />
-      <p className="preloader__jp">読み込み中</p>
-      <div className="preloader__bar">
-        <i style={{ transform: `scaleX(${progress})` }} />
-      </div>
-      <p className="preloader__pct">{String(Math.round(progress * 100)).padStart(3, '0')}</p>
-      <p className="preloader__tag">NARUTO ・ 二十五周年</p>
-    </div>
+    <>
+      <main>
+        <Hero ready={ready} />
+        <ScrollVelocity texts={BAND_ONE} velocity={70} />
+        <SageMode />
+        <ScrollVelocity texts={BAND_TWO} velocity={55} className="sv--cold" />
+        <Swing />
+        <Bonds />
+      </main>
+      <Lightning active={ready} />
+      <Noise />
+      <ClickSpark />
+      <Cursor />
+    </>
   );
 }
