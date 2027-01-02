@@ -96,20 +96,6 @@ export default function Hero({ ready }) {
         <SplitText text="まっすぐ自分の言葉は曲げねえ" show={ready} start={500} delay={55} />
         <SplitText text="それがオレの忍道だ" show={ready} start={1300} delay={55} className="hero__quote-2" />
       </div>
-
-      <div className={`seal ${ready ? 'is-in' : ''}`} aria-label="祝 二十五周年">
-        <svg viewBox="0 0 200 200" className="seal__ring" aria-hidden="true">
-          <defs>
-            <path id="seal-arc" d="M100,100 m-78,0 a78,78 0 1,1 156,0 a78,78 0 1,1 -156,0" />
-          </defs>
-          <text>
-            <textPath href="#seal-arc">NARUTO ・ 二十五周年 ・ ANNIVERSARY ・ 木ノ葉隠れの里 ・</textPath>
-          </text>
-        </svg>
-        <span className="seal__num">25</span>
-        <span className="seal__kanji">周年</span>
-      </div>
-
       <div className="hint" ref={hintRef}>
         ◂ カーソルで仙人の力を呼び覚ませ ▸
       </div>
