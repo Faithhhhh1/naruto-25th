@@ -22,14 +22,17 @@ function load(src) {
     img.onload = () => resolve(img);
     // A still dropped into public/media as .png (no .webp beside it) still loads.
     img.onerror = () => {
-      if (img.src.endsWith('.webp') && !src.includes('/sage/') && !src.includes('/swing/')) img.src = src.replace(/\.webp$/, '.png');
-      else resolve(img);
+      if (img.src.endsWith('.webp') && !src.includes('/sage/') && !src.includes('/swing/')) {
+        img.src = src.replace(/\.webp$/, '.png');
+      } else {
+        resolve(img);
+      }
     };
     img.src = src;
   });
 }
 
-// The swing loop plays inside the preloader, so it has to arrive first.
+// Loads the swing sequence in the background (still used by the Swing section).
 export async function loadSwing() {
   assets.swing = await Promise.all(SOURCES.swing.map(load));
 }
